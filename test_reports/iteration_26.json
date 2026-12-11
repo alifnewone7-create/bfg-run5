@@ -1,0 +1,17 @@
+{
+  "summary": "Frontend-only test of the fix for the timer flicker when switching 30s to 1:00, with the production API mocked in the browser (outside_click_desktop.py). A recorder added with add_init_script (MutationObserver on childList/characterData/attributes plus an rAF loop, running from document start) logged a snapshot whenever something changed after pointerdown. Each snapshot held the value text and the computed background, transition-duration and opacity of the chips and mode toggles. DESKTOP 1920x1080: started at 00:30 (chip-30 bg rgb(20,184,119), chip-60 rgb(15,31,24), both transition-duration 0s). After clicking timer-chip-60, the pointerdown frame showed 00:30 with chip-30 green (expected, before the click). The very next change, about 8ms later, showed trade-duration-value 01:00, chip-60 green and chip-30 rgb(15,31,24) in a single step. No intermediate frame, and chip-30 was never green after the click. Timer/Time toggles (duration-mode-timer/time) swap backgrounds in one step, with transition 0s. MOBILE 390x844: started at 00:30. sheet-timer-chip-60 showed 0s transition. After clicking it, the first recorded change already had mobile-expiration-value 01:00 and the sheet unmounted, with no 00:30 frame after the click. duration-sheet-blitz/fixed toggle instantly (0s), and duration-sheet-value updates in the same frame. Reload persistence still works on both viewports: after the Time->Timer round trip, the only value recorded on reload was 01:00, and bfg_last_duration=60. No other source of the 30s->1:00 flicker was found: state updates synchronously, and the Radix popover close animation shows chip-60 already active. Note: the start state of 30s was set via localStorage (bfg_last_duration=30) plus a reload, not by clicking chip-30. It runs the same code path.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/tests/timer_switch_flicker.py", "/app/tests/duration_persist_flash.py", "/app/tests/outside_click_desktop.py"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Chips still compute transition-property 'all' with 0s duration. This is harmless, but adding transition-colors back anywhere on these chips would bring the fade back.",
+    "Desktop popover keeps Radix fade-out/zoom-out-95 on close (~150ms). Its content already shows the new active chip, so this is not a stale-value flicker."
+  ],
+  "updated_files": ["/app/tests/timer_switch_flicker.py"],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100%"},
+  "seed_data_creation": "None; all APIs mocked in-browser, production never hit.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run: ns={}; exec(open('/app/tests/timer_switch_flicker.py').read(), ns); await ns['run'](page,1920,1080,False) or (page,390,844,True). It sets bfg_last_duration=30, then picks chip 60, toggles Time->Timer and reloads, printing per-change frames (window.__fr, deduped, filtered from window.__clickAt)."
+}

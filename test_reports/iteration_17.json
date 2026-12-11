@@ -1,0 +1,20 @@
+{
+  "summary": "Frontend test of the quick amount buttons ($5/$10/$25/$50) on /demo-trade. Each of 3 sessions used a freshly registered India user. MOBILE 390x844: tapping mobile-investment-box opens amount-sheet. amount-sheet-quick-5/10/25/50 sit directly under amount-sheet-value and above Confirm. One tap on $25 sets the amount to 25 and closes the sheet; mobile-investment-value shows 25 and localStorage bfg_last_amount is 25. When the sheet is reopened, the $25 chip is highlighted and the input shows 25. Typing 7 and pressing Confirm works. In % mode (amount-switch-mode) the quick row is removed: 1.4% shows as ≈$7.00 of $500.00. Switching back to $ brings it back. After picking $5 and reloading, the amount is still 5. An UP trade sent trade/place with amount:5, the balance went from $500 to $495, and a $5.00 pill appeared on the chart. DESKTOP 1920: trade-amount-quick-* are visible. Clicking $10 sets trade-amount-input to 10 and highlights the chip. + makes 11 and the highlight clears; - - makes 9; $50 makes 50. Switch to % shows pct 10 and hides the chips; Switch back restores $50 and the chips. Picking $5 survives a reload (input 5, LS 5). Placing a trade sent amount:5, the balance became $495.00 and a $5.00 pill was drawn.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AmountSheet", "issue": "When the sheet is reopened, the input shows the previous local value (e.g. '1') for one frame. The useEffect then syncs it to the current amount (25). This is a cosmetic flash. A fix is to reset val in the open handler, or to use useLayoutEffect.", "selector": "[data-testid='amount-sheet-input']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: use useLayoutEffect in AmountSheet to avoid the stale-value flash on reopen."],
+  "critical_code_review_comments": ["QuickAmounts uses Number(value) === q, so the active chip also highlights when the user types an exact match. That is acceptable. On the desktop amount input, onChange allows 0 (Math.max(0,...)); this existed before."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100% of requested checks"},
+  "seed_data_creation": "Registered 3 test_quick*/test_quickd*@example.com users (India) on the external backend and placed $5 demo UP trades.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "trade-higher-button exists twice (desktop and mobile). Scope it with [data-testid='trade-panel-mobile'] or [data-testid='trade-panel-desktop']. Verify the amount of a placed trade by capturing websocket framesent 'trade/place'."
+}

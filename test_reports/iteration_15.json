@@ -1,0 +1,25 @@
+{
+  "summary": "Frontend check of the trade-label pill layering on /demo-trade, on mobile 390x844 and desktop 1920x1080. Each run used a freshly registered India user. Every requested check passes. Pills have computed z-index 20 (fan 20..15), and the chart container trade-chart has z-index 2, so pills draw ON TOP of candles on mobile and desktop (screenshots confirm). The chart's vertical autoscale cannot be panned, so pills never reached the icons by themselves. To test the overlap I used an injected stylesheet with !important to pin three real pills under mobile-chart-tools, mobile-clock and mobile-trades-button, with pointer-events enabled. At each icon center, elementFromPoint returned the icon, and elementsFromPoint listed the pill under it. Screenshots show the pills hidden behind all three icons. With pills overlapping, tapping mobile-trades-button opens mobile-trades-sheet, and tapping mobile-chart-tools opens the rail. NEW REGRESSION: when the mobile rail is open, its 2nd button rail-tf (timeframe) sits under mobile-trades-button. Tapping it opens the trades sheet instead of the timeframe panel.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Mobile tool rail vs open-trades button", "issue": "Both elements are z-index 40: the rail container (TradeChart.jsx line 1506, z-[40]) and mobile-trades-button (TradesPanel.jsx line 93, z-[40]). The trades button comes later in the DOM, so it paints over the open rail's rail-tf button (both at about y 105-148, x 8-48). elementFromPoint at the rail-tf center returns mobile-trades-button, and tapping there opens mobile-trades-sheet instead of mobile-tf-panel. As a result, the timeframe cannot be changed on mobile. Before this change the rail was z-30 and the trades button z-10, so the rail sat on top.", "selector": "[data-testid='rail-tf'] covered by [data-testid='mobile-trades-button']", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Put the open mobile rail above mobile-trades-button, keeping both above the pills (z 20). Option 1: give the rail container z-[45] (TradeChart.jsx line 1506) and leave the trades button at z-[40]. Option 2: lower the trades button to z-[35]. Alternatively, hide mobile-trades-button while railOpen is true."
+  ],
+  "critical_code_review_comments": [
+    "The pill z-index comes from the RAF cluster logic: 20 - (cluster.length-1-k). With very large clusters (more than 20 trades) the z-index can go to 0 or below, which would put pills behind the chart (z 2). Consider clamping the value to at least 3."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "90% (all requested checks pass; 1 regression found in the rail-tf overlap)"},
+  "seed_data_creation": "Registered fresh test_pill<timestamp>@example.com users (India) on the external VPS backend and placed $1 demo trades.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Pills: trade-badge-<id> (z 20 and down), chart trade-chart (z 2), mobile rail container and mobile-trades-button both z 40, rail-tf at about y105. Vertical chart pan is not possible (autoscale), so to force a pill under an icon, add a stylesheet with !important left/top/transform:none (the offsetParent top is 52px on mobile). Registration: register-email-input, register-password-input, register-country-input + country-option-india, register-terms-checkbox, register-submit-button. Trade buttons: use the :visible trade-higher-button / trade-lower-button. The trades sheet closes on Escape.",
+  "rca of the issue": "The rail container and mobile-trades-button share one root stacking context (MAIN and the chart wrapper are position:relative with z-index auto). Both are z 40, so the later DOM element (the trades button in TradesPanel) wins and covers rail-tf. Repro: on mobile, tap mobile-chart-tools, then tap the 2nd rail button. The trades sheet opens instead of the TF panel."
+}

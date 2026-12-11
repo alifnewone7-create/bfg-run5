@@ -1,0 +1,32 @@
+{
+  "summary": "Frontend check that the trade-label pills now sit behind the candles on /demo-trade, on mobile 390x844 and desktop 1920x1080. Each run used a freshly registered India user. Every badge has computed z-index 1, and the chart container data-testid='trade-chart' has z-index 2. They are siblings in the same stacking context, and the lightweight-charts layout background is transparent. Zoomed screenshots on mobile and desktop show candle bodies and wicks drawn on top of the pills. Entry dots (z6) and lines (z5) stay visible at the entry price. Pills follow the chart on pan (mobile and desktop) and on wheel zoom (desktop). The crosshair still renders. All requested checks pass.",
+  "tests_executed": [
+    "PASS Mobile: 4 trades placed (UP/DOWN/UP/DOWN). Every trade-badge-* has zIndex '1', is visible and shares a parent with trade-chart (zIndex '2')",
+    "PASS Mobile zoomed screenshot: red candle body is drawn over the '$1.00 00:58' pill",
+    "PASS Mobile: trade-entry-dot-* (z6) and trade-entry-line-* (z5) are visible at x=284 next to the pill anchors",
+    "PASS Mobile pan (drag 120px): pills and dots both moved about 93px together, keeping the same layout relative to each other",
+    "PASS Crosshair renders after hover (vertical and horizontal lines plus axis labels shown)",
+    "PASS Desktop: 5 pills with zIndex 1; zoomed screenshot shows candles covering the pills; pan moves pills and dots by the same amount",
+    "PASS Desktop wheel zoom out and zoom in: pills move with the time scale (x 1331 -> 1089 -> 1488)"
+  ],
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Demo trade chart (mobile and desktop)", "issues": ["This is the expected result of the user's choice: when a candle sits on a pill, the pill's amount and countdown text can't be read (for example '$1.00 0:58' is cut by a red candle). Not a bug.", "When 3 or more trades are fanned out on mobile, the oldest pill runs off the left edge (x=-70 to -75), so it is partly cut off. This was already the case before this change."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "zIndex 1 is set in two places: the inline style (~line 1353) and every RAF frame (~line 1178). This works, but the RAF setStyle is not needed unless something else changes zIndex. Consider removing it to keep a single source.",
+    "Pills share z-1 with the price-grid-lines layer and win only because they come later in the DOM. If someone reorders the JSX, the grid lines would draw over the pills."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "Registered users test_z583246@example.com, test_z873225@example.com and one more test_z*@example.com, all with password TestPass123!, country India. Placed demo trades of $1 each.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Registration selectors: register-email-input, register-password-input, register-country-input + country-option-india, register-terms-checkbox, register-submit-button. After submit the app redirects to /demo-trade. Trade buttons: trade-higher-button / trade-lower-button (use the :visible one). Pills: trade-badge-<id> (z1); chart: trade-chart (z2); dots: trade-entry-dot-<id> (z6); lines: trade-entry-line-<id> (z5)."
+}

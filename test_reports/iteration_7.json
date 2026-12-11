@@ -1,0 +1,26 @@
+{
+  "summary": "Tested the dynamic /download source zip, which is served by download_backend on 127.0.0.1:8002 and proxied through CRA setupProxy at /source-download. In the UI, clicking data-testid=download-source-button downloads source.zip from /source-download/source.zip. The zip is valid (about 1.78MB, 238 entries) and contains frontend/, backend/ and download_backend/, with no node_modules and no .git. Freshness check: after creating /app/download_backend/freshness_check.txt, the next download contained it (239 entries). After deleting the file, the following download no longer had it (238 entries). A pytest regression with a random TEST_ file confirmed the same behaviour and the file content. All checks passed.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "HEAD /source-download/source.zip", "issue": "Returns 405 because the route is GET only. This only matters for tools that send HEAD first."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/tests/test_source_download.py", "/app/test_reports/pytest/pytest_source_download.xml"],
+  "action_items": [
+    "Optional: exclude non-source and sensitive paths from the zip: frontend/.env, backend/.env, memory/, test_reports/, tests/, .emergent/, .gitconfig, test_result.md and the *_N.json candle dumps in the root.",
+    "Note: setupProxy.js only works with the CRA dev server (yarn start). A production static build or deployment will not proxy /source-download, so the button only works in this preview/dev environment."
+  ],
+  "critical_code_review_comments": [
+    "The endpoint has no authentication. Anyone who knows the URL can download the full source, including .env files.",
+    "The zip is rebuilt synchronously on every request. This is fine at the current size, but repeated requests create work that is not limited.",
+    "Skipping every *.zip file also skips any legitimate zip assets in the repo."
+  ],
+  "updated_files": ["/app/backend/tests/test_source_download.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "none. Temporary freshness files were created and deleted. /tmp zips were removed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run: cd /app/backend && REACT_APP_BACKEND_URL=<url> python -m pytest tests/test_source_download.py. The main /app/backend showed RUNNING in supervisor, but it was not touched."
+}

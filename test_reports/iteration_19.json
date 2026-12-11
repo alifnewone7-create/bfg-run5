@@ -1,0 +1,17 @@
+{
+  "summary": "Frontend-only check of the fix that makes the live vertical line (live-vert-line-bottom) stop above the time axis. Ran /demo-trade at http://localhost:3000 in Playwright. Every call to api.binaryfundglobal.com was answered with fake data in the browser: REST through page.route, Socket.IO through an engine.io v4 stub that returned 500 fake EURUSD_OTC candles. Nothing reached production. At 390x844 the time-axis row starts at y=610 and the bottom line ends at y=608 (starts at 299, height 309): PASS. At 1920x1080 the axis starts at y=1052 and the line ends at y=1050 (starts at 356, height 694): PASS. The axis was measured as the last row of the lightweight-charts table. Zoomed screenshots show the dash ending just above the '05:30' label. In both viewports the line starts below the live candle's low and is visible. live-vert-line-top (h=122 mobile, h=171 desktop) and live-price-line are both visible, and the price tag and 00:31 countdown render. No page errors. The only console errors were CORS failures on /api/config/public, which my mock did not cover; this is a test setup gap, not an app bug.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "TradeChart.jsx:1274: if paneSize() is ever missing, the fallback uses hostSizeRef.h minus ts.height(). That is fine. The primary path, paneSize().height - 2, gives a 2px gap above the axis (measured)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped as requested)", "frontend": "100%"},
+  "test_credentials": "None used. Fake localStorage bfg_token plus mocked /api/auth/me.",
+  "seed_data_creation": "None; in-browser mocks only.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Same mock approach as iteration_18. Also mock /api/config/public to avoid console CORS noise. Instruments mock: [{symbol:'EURUSD_OTC',name,payout,digits:5}]. candles/get ack: [{candles:[{time,open,high,low,close}]}]. Time-axis top = last row of '.tv-lightweight-charts table'."
+}

@@ -1,0 +1,18 @@
+{
+  "summary": "Frontend-only mobile (390x844) test of /demo-trade with a fresh India TEST user. Duration sheet: the toggles read 'Timer' (duration-sheet-blitz) and 'Time' (duration-sheet-fixed), and neither 'Blitz' nor 'Fixed' appears in the sheet. Timer mode shows 13 timer chips and 0 time chips; Time mode shows 0 timer chips and the clock-time chips (12:41, 12:42 ...). Picking 00:15 set the expiration to 00:15 and closed the sheet. Picking a time chip set the expiration to the countdown (01:32) and closed the sheet. Amount sheet: no keypad-* elements; only 2 buttons (switch mode, Confirm) plus an input that is focused automatically. Typing 25 then Confirm set the investment to 25 and profit to +$22.50. Typing 'ab12x.345' kept only '12.34', so letters are rejected and the value stops at 2 decimals. Pressing Enter confirmed 12.34. A comma is turned into a dot (7,5 -> 7.5). Switch to %: $50 became 10% of $500, the hint shows '≈ $50.00 of $500.00', and typing 5% then Confirm set the investment to $25. Switching % -> $ -> % gives 5 -> 25 consistently. An empty value on Confirm falls back to $1. Tapping the backdrop closes the sheet. All passing.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "The test ids duration-sheet-blitz and duration-sheet-fixed are kept for compatibility, but they no longer match the labels. Consider renaming them to duration-sheet-timer and duration-sheet-time later.",
+    "AmountSheet: confirm() silently clamps empty or 0 to $1 and has no upper bound against the balance. Consider showing validation when the amount is greater than the balance."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (not tested)", "frontend": "100%"},
+  "test_credentials": "Throwaway user test_sheet_<ts>@example.com / TestPass123! (India). /app/memory/test_credentials.md does not exist.",
+  "seed_data_creation": "1 TEST demo user registered on the VPS; no trades placed",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Mobile: the sheets open via mobile-expiration-box and mobile-investment-box. Values are read from mobile-expiration-value and mobile-investment-value. The sheets animate in (tp-fade-up), so wait about 300ms before taking a screenshot."
+}

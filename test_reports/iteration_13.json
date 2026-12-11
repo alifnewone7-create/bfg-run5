@@ -1,0 +1,30 @@
+{
+  "summary": "Frontend test of expiration persistence (bfg_last_duration + bfg_dur_mode) on /demo-trade, desktop 1920 and mobile 390, using a freshly registered user (test_dur749228@example.com, India). All requested scenarios pass.",
+  "tests_executed": [
+    "PASS Fresh browser (keys cleared): expiration defaults to 01:00, amount defaults to 1",
+    "PASS Desktop Timer 00:15 -> reload -> 'TIMER | 00:15'",
+    "PASS Desktop Timer 05:00 -> reload -> 'TIMER | 05:00', chip timer-chip-300 highlighted in popover",
+    "PASS Desktop Time mode chip (time-chip-2m, 02:01) -> reload -> 'TIME | 02:01', LS ['121','time']",
+    "PASS Mobile 390: sheet-timer-chip-120 -> reload -> mobile-expiration-value 02:00",
+    "PASS Mobile Time chip (01:46) -> reload -> 01:46, duration-sheet-fixed (Time) still active",
+    "PASS Amount persistence (bfg_last_amount=7) survives reloads on desktop and mobile"
+  ],
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Time mode keeps a fixed seconds value. After reload the countdown (e.g. 02:01) is restored but points to a new clock target, and no time chip is highlighted because resolveTimeTarget(off) no longer matches. This matches the request ('countdown value restored'). Optional improvement: save the target timestamp and re-resolve it on load.",
+    "bfg_dur_mode is saved as soon as the TIMER/TIME toggle is clicked, even if no chip is picked. So toggling to Time without picking a chip keeps the Timer duration value but shows the 'Time' label after reload. Minor."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "Registered user test_dur749228@example.com / TestPass123!",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Duration keys: bfg_last_duration (seconds), bfg_dur_mode ('timer'|'time'). Desktop: duration-picker-button > duration-mode-timer/time > timer-chip-{s}/time-chip-{n}m; value trade-duration-value. Mobile: mobile-expiration-box > duration-sheet-blitz/fixed > sheet-timer-chip-{s}/sheet-time-chip-{n}m; value mobile-expiration-value."
+}

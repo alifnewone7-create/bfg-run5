@@ -1,0 +1,28 @@
+{
+  "summary": "Frontend-only test of the mobile tool rail change: the rail no longer closes when you tap empty space. All calls to the production backend were mocked in the browser using /app/tests/outside_click_desktop.py (REST plus an engine.io WebSocket stub). Mobile (390x844): 22 of 22 checks passed. Desktop regression (1920x1080): 10 of 10 checks passed.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "passed_tests": [
+    "mobile-chart-tools opens the rail and rail-close becomes visible; the rail stays open after 4 taps on empty chart space",
+    "rail-tf opens mobile-tf-panel; a chart tap closes only the panel and the rail stays open",
+    "rail-type opens mobile-type-panel; a chart tap closes only the panel and the rail stays open",
+    "Tapping mobile-tf-30s changes the timeframe from 1m to 30s (rail label and bfg_tf=30 both updated) and closes the rail; the 3-dot button is visible again",
+    "Tapping chart-type-area closes the rail and switches the chart to area (bfg_chart_type=area, area chart shown)",
+    "rail-close (X) closes the rail",
+    "rail-indicators opens indicators-panel-mobile; closing it via the backdrop leaves the rail open",
+    "rail-drawing opens drawings-panel-mobile; closing it via the backdrop leaves the rail open",
+    "Picking draw-tool-trend_line closes both the sheet and the rail; 2 taps draw the line, the style bar appears and the objects list shows 1 drawing",
+    "Desktop: desk-tf-panel, desk-type-panel, indicators-panel-desktop and drawings-panel-desktop each close on a chart click; picking chart-tf-5m changes the timeframe and closes the panel; the mobile rail is hidden"
+  ],
+  "test_report_links": ["/app/tests/outside_click_desktop.py"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "TradeChart.jsx is about 1935 lines, well over the 700-line guideline. Consider moving the desktop and mobile tool rails into their own component."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (not requested)", "frontend": "100%"},
+  "seed_data_creation": "None. All data was mocked in the browser.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Load the helper with exec(open('/app/tests/outside_click_desktop.py').read(), ns), then await ns['setup'](page,w,h). Taps were simulated with page.mouse.click, which fires pointerdown; real touch events were not tested. On mobile, the sheet backdrop can be tapped at about (200,60). Drawing tool test IDs are draw-tool-<id>, and drawn objects are draw-object-<id>."
+}

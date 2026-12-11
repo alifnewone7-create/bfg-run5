@@ -1,0 +1,33 @@
+{
+  "summary": "Frontend-only check of the new 'My Challenges' icon (ShieldStar) and the two-line rail label. Registered a fresh TEST user (India) and was logged into /demo-trade. Checked desktop at 1920 on /demo-trade, /my-challenges and /challenges, and mobile at 390. Everything requested works: the ShieldStar icon shows everywhere, the label reads 'My' over 'Challenges', and the button navigates to /my-challenges. Two minor issues: on DemoTrade the rail button's test id contains a space, and the /my-challenges page header still shows the old Medal icon.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "DemoTrade.jsx left rail (line ~604)", "issue": "The test id is built as `side-${label.toLowerCase()}`, so it renders as 'side-my chal' (with a space), not the 'side-my-chal' the request expects. TerminalShell uses .replace(/\\s+/g,'-') and gets it right. Fix: use the same .replace in DemoTrade.", "selector": "[data-testid='side-my chal']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/my-challenges header", "issues": ["MyChallenges.jsx line 170 passes icon={Medal} to TerminalShell, so the header title pill (desktop and mobile title) still shows the old medal icon while the nav shows ShieldStar. Change it to ShieldStar to match."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "DemoTrade.jsx: change data-testid to `side-${label.toLowerCase().replace(/\\s+/g,'-')}` so it becomes 'side-my-chal'",
+    "MyChallenges.jsx line 170: change icon={Medal} to icon={ShieldStar} so the header matches the new nav icon"
+  ],
+  "critical_code_review_comments": [
+    "SIDE_ITEMS and the rail button markup are duplicated in DemoTrade.jsx and TerminalShell.jsx, which is why the test ids drifted apart. Pull them into one shared SideRail component."
+  ],
+  "verified": [
+    "/demo-trade, /my-challenges and /challenges: the rail button is 56x62.5px and the label span is 49px wide (scrollWidth 49, so no overflow) with 3.5px space on each side. The text reads 'My\\nChallenges'. The SVG path is the Phosphor ShieldStar fill.",
+    "Clicking the rail item from /challenges and from /demo-trade goes to /my-challenges.",
+    "The rail item is highlighted green when on /my-challenges.",
+    "Mobile at 390: mobile-nav-my-chal is visible and shows the shield-with-star icon (green when active)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "95%"},
+  "seed_data_creation": "Registered one TEST user, test_<timestamp>@example.com, through the UI on the external VPS backend.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Backend is the external VPS. Register a fresh user at /registration to test logged-in screens. The DemoTrade rail test ids use the raw lowercased label (with spaces) unless this has been fixed."
+}

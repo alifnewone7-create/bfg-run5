@@ -1,0 +1,37 @@
+{
+  "summary": "Frontend-only test of trade entry-dot placement, zoom/pan, and the '(OTC)' asset names on /demo-trade at 1920px. Registered fresh TEST users (India). The dot positioning works: each dot is at its entry price and candle, the dot and line transforms match exactly (dx=dy=0), there is no 6px stacking, dots with the same price overlap exactly, and dots stay glued to their candle/price during wheel zoom in/out and drag-pan. Dots kept the same position when optimistic trades were replaced by server trades, for clicks about 100-150ms apart. Names show 'EUR/USD (OTC)' once in the tabs, asset picker and trades panel; '(OTC) (OTC)' never appears. CRITICAL BUG with truly simultaneous clicks (6 clicks in one JS tick, or any 2 clicks in the same millisecond): optimistic ids collide, React warns about duplicate keys, and ghost '$1.00 01:00' badges and dots stay on the chart forever. They were still there after every trade settled (open count 0). Balance was also wrong in 2 of 4 runs ($498 / $495 after 6x$1 trades).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "VPS trade/place (socket) balance", "issue": "Rapid trades left the wrong balance: 6x $1 trades gave $498.00 (simultaneous clicks) and $495.00 (150ms apart) instead of $494. $498 stayed the same after all trades settled, so the server balance looks wrong too. This suggests the VPS debits balance with a non-atomic read-modify-write (a race), or the client applies balances that arrive out of order. One run with ~100ms spacing gave the correct $494. Needs a check on the VPS (use an atomic $inc)."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "DemoTrade.placeTrade optimistic id", "issue": "tempId = `optimistic-${Date.now()}` is not unique when several clicks land in the same ms. Result: duplicate React keys (console: 'Encountered two children with the same key optimistic-1794835332342', also for dot-optimistic-...), and orphan badge/dot/line DOM nodes that are never removed. Ghost '$1.00 01:00' pills and entry dots stayed after all real trades closed. Also, onSuccess/onFail filter by tempId, so one confirm or fail removes every placeholder that shares the id. Fix: make the id unique, e.g. `optimistic-${nowMs}-${requestId}` or crypto.randomUUID().", "selector": "[data-testid^='trade-badge-optimistic-'], [data-testid^='trade-entry-dot-optimistic-']", "priority": "HIGH"},
+      {"component": "DemoTrade mobile market button (line ~627)", "issue": "Renders `{activeIns?.name} (OTC)` without otcName(). It will show '(OTC) (OTC)' once the VPS sends names that already end in '(OTC)'. Use otcName(activeIns?.name).", "selector": "[data-testid='mobile-market-button']", "priority": "MEDIUM"},
+      {"component": "TradeChart dots on confirmation", "issue": "When a server trade replaces an optimistic one, the element remounts (key changes from optimistic id to real id). It is hidden for about 1 animation frame before the RAF loop positions it, which can cause a tiny flicker. The position itself does not change.", "selector": "[data-testid^='trade-entry-dot-']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Make optimistic trade ids unique (append requestId or a counter/UUID) so simultaneous clicks don't create duplicate React keys and permanent ghost badges/dots",
+    "Use otcName() in the mobile-market-button label",
+    "Investigate balance race for concurrent trades on VPS (atomic $inc) and/or ignore out-of-order balance echoes on the client"
+  ],
+  "critical_code_review_comments": [
+    "DemoTrade.jsx placeTrade: tempId collision (see ui_bugs). This is the root cause of the duplicate-key warnings and ghost badges.",
+    "DemoTrade.jsx: setBalance(data.balance) runs for every ack and every s_orders/open, whichever arrives last. With concurrent trades, an older balance snapshot can overwrite a newer one.",
+    "DemoTrade.jsx and TradeChart.jsx are large (700+ / 1550 lines). Consider splitting them."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (not tested)", "frontend": "80% - dot positioning, zoom/pan and OTC names pass; simultaneous-click ghost badges fail"},
+  "test_credentials": "None stored; registered throwaway users test_dots*_<ts>@example.com / TestPass123!",
+  "seed_data_creation": "4 TEST demo users on VPS, each with ~6 $1 demo trades",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "To reproduce the ghost-badge bug, run page.evaluate that calls .click() 6 times in one loop on [data-testid=trade-panel-desktop] [data-testid=trade-higher-button]. Normal Playwright clicks are ~100ms apart and do not reproduce it. Then look at the trade-badge-optimistic-* elements after 70s. The desktop page has two trade-higher-button elements (desktop and mobile panels), so scope to trade-panel-desktop. The open-trades toggle is data-testid=open-trades-toggle and the picker opens with add-asset-button.",
+  "rca of the issue": "Ghost badges: Date.now()-based optimistic ids collide within one ms. React keys duplicate, reconciliation leaves orphan nodes, and the badge RAF refs only point at one node per id, so the extras are never positioned or removed. Repro: 6 synchronous clicks, then wait 70s; 2+ '$1.00 01:00' pills remain with open count 0. Mitigation: unique tempId."
+}

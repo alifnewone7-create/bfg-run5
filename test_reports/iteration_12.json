@@ -1,0 +1,18 @@
+{
+  "summary": "Frontend-only test of remembering the last investment amount (localStorage 'bfg_last_amount') on /demo-trade, using fresh India TEST users. Desktop 1920x1080: a new browser had no key and the default was 1. Typing 37 into trade-amount-input wrote '37' to localStorage. Placing an UP trade worked (balance 500 -> 463) and the amount stayed 37. After a reload the amount was 37. After going to /profile and back with history.back the amount was still 37. Mobile 390x844: mobile-investment-box -> amount-sheet-input '12.5' -> amount-sheet-confirm showed 12.5 and stored '12.5'. After a reload it was 12.5. Removing the key and reloading reset it to 1. All 4 requested scenarios passed.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "DemoTrade.jsx:84 Number(localStorage.getItem(...)) || 1 accepts any stored number, including values below 1 or above the balance if the key is edited by hand. Low risk: the write side only stores n >= 1.",
+    "The desktop input stores intermediate values while the user types (e.g. typing 37 briefly stores 3). This is harmless."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "test_credentials": "Throwaway users test_amt_<ts>@example.com, test_amtm_<ts>@example.com, test_amtc_<ts>@example.com / TestPass123! (India). /app/memory/test_credentials.md does not exist.",
+  "seed_data_creation": "3 TEST_ users created via /registration; 1 demo trade placed for $37.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Amount persistence: key bfg_last_amount. Desktop input is trade-amount-input. Mobile value is mobile-investment-value; the sheet opens via mobile-investment-box and uses amount-sheet-input and amount-sheet-confirm. Registration: register-country-input -> country-option-india, register-email-input, register-password-input, register-terms-checkbox, register-submit-button -> redirects to /demo-trade. Right after navigation the desktop chart can be blank for a few seconds while it loads (5 canvases appear once loaded)."
+}

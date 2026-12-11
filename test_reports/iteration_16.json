@@ -1,0 +1,20 @@
+{
+  "summary": "Mobile (390x844) retest on /demo-trade of the HIGH regression from iteration_15. Each of 3 sessions used a freshly registered India user. FIXED: with the rail open, the hit test at the rail-tf center (13,105 36x36) now returns rail-tf, not mobile-trades-button (40x40 at 8,108). A real mouse tap opens mobile-tf-panel, and the trades sheet does not open. Changing the timeframe works (1m -> 10s): the rail-tf label updates and the panel closes. rail-type opens mobile-type-panel. rail-drawing opens drawings-panel-mobile. rail-indicators opens indicators-panel-mobile. Both sheets close when you tap the backdrop. With the rail closed, mobile-trades-button opens mobile-trades-sheet, both before and after the rail is used. Computed z-index values: rail container 45, trades button 40, pills 20, chart 2. When a real pill is pinned under mobile-chart-tools, mobile-clock and mobile-trades-button, elementFromPoint returns the icon each time and the pill is in the stack below it. Pills still draw above candles (screenshot).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "mobile-trades-sheet", "issue": "Pressing Escape did not close the trades sheet in one run (iteration_15 said it did). Tapping the backdrop closes it. Possibly a focus issue, since the keydown may not reach the handler after a mouse click. Low priority on mobile.", "selector": "[data-testid='mobile-trades-sheet']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: make Escape close mobile-trades-sheet reliably with a document-level keydown listener."],
+  "critical_code_review_comments": ["The pill z-index formula 20-(n-1-k) can drop to 2 or below when a cluster has more than 18 trades, which would put pills under the chart (z 2). Clamp it to at least 3."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100% of requested checks"},
+  "seed_data_creation": "Registered 3 test_rail<timestamp>@example.com users (India) on the external backend and placed $1 demo UP trades.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Rail container z 45, mobile-trades-button z 40 (top 56px, below the rail), pills trade-badge-* z 20, trade-chart z 2. The drawings and indicators mobile sheets are z 60 with a backdrop; close them by tapping the backdrop at (200,150). Close the trades sheet with a backdrop tap at (200,200), because Escape was unreliable."
+}

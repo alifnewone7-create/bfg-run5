@@ -1,0 +1,17 @@
+{
+  "summary": "Frontend-only test of Timer/Time expiration persistence and first-paint correctness, desktop 1920x1080 and mobile 390x844, with production API mocked in the browser (outside_click_desktop.py helper). An add_init_script recorder (MutationObserver + rAF loop from document start) logged every textContent of trade-duration-value and mobile-expiration-value. On every reload only one value was ever recorded, the saved one, so there was no flash. Fresh state shows 01:00; after picking 05:00 and reloading, the first value is 05:00; after Time mode + 2m chip and reloading, the first value is the HH:MM clock; switching Time->Timer restores 05:00, and it is still 05:00 after reload. bfg_last_duration stayed 300 while in Time mode (not overwritten by derived seconds). Mobile DurationSheet (sheet-timer-chip-300, duration-sheet-fixed, sheet-time-chip-2m, duration-sheet-blitz, duration-sheet-value) behaves the same.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/tests/duration_persist_flash.py"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Minor: DemoTrade duration init accepts any number from bfg_last_duration, but setModeSafe only restores values in TIMER_STEPS (otherwise 60). If an old build saved a non-step value (e.g. derived seconds), first load shows that odd value and Time->Timer shows 01:00. Consider validating against TIMER_STEPS in the DemoTrade lazy init too.",
+    "Minor: TradePanel polls localStorage every 250ms via setInterval to sync mode/closeAt; works, but a storage-driven state/context would be cleaner."
+  ],
+  "updated_files": ["/app/tests/duration_persist_flash.py"],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "None. Production API never hit; all REST/WS mocked.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run: ns={}; exec(open('/app/tests/duration_persist_flash.py').read(), ns); await ns['run'](page, 1920,1080, False) or (page,390,844,True). The script installs a first-paint recorder (window.__durRec) and walks fresh -> 05:00 -> reload -> Time 2m -> reload -> Timer -> reload. localStorage keys: bfg_dur_mode, bfg_last_duration, bfg_time_offset."
+}

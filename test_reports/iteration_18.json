@@ -1,0 +1,33 @@
+{
+  "summary": "Frontend-only check of the mobile chart performance edits (TradeChart.jsx, DemoTrade.jsx, TradesPanel.jsx). Reviewed the code diff against HEAD~1, confirmed the frontend compiles (webpack compiled; only old exhaustive-deps warnings), and ran the /demo-trade page in Playwright at 390x844 and 1920x1080. Every request to api.binaryfundglobal.com was intercepted and answered with fake data: REST through page.route, Socket.IO through route_web_socket with an engine.io v4 stub. The fake data was 18 open TEST_ trades on EURUSD_OTC and 500 fake candles. No account was created and no request reached production. Everything checked passed: the chart renders, all 18 badges, dots and lines are placed, the mm:ss countdown in the badges ticks (04:35 -> 04:33 after 2s), and drag-pan moves the entry dot with the chart (x 194.6 -> 330.3). The mobile trades sheet row timers tick while the sheet is open. On mobile the desktop TradesPanel is not mounted (0 desktop-trades); after resizing to desktop it mounts and its timers tick. No page errors or undefined variables.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Trade chart with many open trades (18 trades at 5 nearby prices)", "issues": ["Old layout behaviour, not caused by this change: badge clusters on rows close to each other partly cover each other horizontally, so some pills read like '$10.00 03:3' with the end hidden. This is a readability issue, not a perf regression."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "No blocking issues. Optional minor items:",
+    "(a) The badge countdown uses Date.now(), while the candle countdown uses serverNow(). This was already true before the change. Consider using serverNow() so client clock drift can't put the two out of sync.",
+    "(b) The countdown span starts empty and is only written once chartRef/seriesRef exist. This is fine because the badge stays hidden until it is positioned. Just note it if badges are ever shown before the chart is ready.",
+    "(c) When the window is resized across 1024px, the desktop TradesPanel unmounts and remounts. Its ticksRef sparkline history and its expanded state reset. Minor."
+  ],
+  "critical_code_review_comments": [
+    "setOverlayTick 250ms re-render is fully removed. No other render-time Date.now() depends on it, and the badges list only changes when openTrades changes.",
+    "The countdown span has no React children, so React never overwrites the textContent that setText writes in the RAF loop. Correct.",
+    "msOf caches by ISO string. The undefined/NaN case behaves the same as before.",
+    "getData is a stable useCallback over dataRef. Correct.",
+    "The isLg matchMedia(1024) matches the aside's 'hidden lg:flex', so desktop is unchanged and the tablet range (md-lg) uses its own pill variant.",
+    "TradesPanel interval condition: desktop ticks when open or when trades exist (same as before). The mobile/tablet variant ticks only while open. The closed views only show openTrades.length, which does not need `now`. Correct."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped as requested)", "frontend": "100% of checks run"},
+  "test_credentials": "None used. /app/memory/test_credentials.md not present; auth was bypassed with a fake localStorage bfg_token plus mocked /api/auth/me (intercepted in browser, never hit production).",
+  "seed_data_creation": "None. All data (TEST_t0..TEST_t17 trades, candles) were in-browser mocks only.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "To open /demo-trade without the production backend: (1) page.route on https://api.binaryfundglobal.com/* and fulfil /api/auth/me, /api/market/instruments, /api/accounts, /api/wallet, /api/trade/open, /api/trade/history with CORS headers Access-Control-Allow-Origin: http://localhost:3000 plus Allow-Credentials true, and answer OPTIONS with 204. (2) page.route_web_socket on wss://api.binaryfundglobal.com/* acting as engine.io v4: send '0{sid,pingInterval:300000,...}', reply '40{sid}' to '40...', and reply '43<id>[resp]' to '42<id>[\"candles/get\",{tf,limit}]'. (3) Set localStorage bfg_token and bfg_trade_active=EURUSD_OTC before navigating. Live ticks (binary msgpack quotes/stream) were not mocked. The 'ws://localhost:443/ws' console errors come from CRA HMR (WDS_SOCKET_PORT) on localhost only."
+}

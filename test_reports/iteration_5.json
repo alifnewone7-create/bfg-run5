@@ -1,0 +1,26 @@
+{
+  "summary": "Frontend-only verification of the REACT_APP_API_BASE fix (https://api.binaryfundglobal.com). All browser API calls now go to the VPS API and receive real HTTP responses with CORS allowed for the preview origin (no network/DNS/CORS errors). Login with bad creds -> POST https://api.binaryfundglobal.com/api/auth/login 401, UI shows 'Invalid email or password.'. Registration (country=India, email test_1794748587@example.com) -> POST /api/auth/register 200, token stored, redirected to /demo-trade, and the dashboard loaded with $500 demo balance (auth/me, accounts, market/instruments, trade/history, trade/open, wallet all 200). Logging in again with the new user -> POST /api/auth/login 200, then the app shows the email 6-digit 2FA/OTP screen ('Welcome back! Please enter the 6 digit code...'). I couldn't finish the OTP step because I had no access to the email inbox.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Registration", "issues": ["Country is required, but it isn't visually marked as required and has no inline error. Submitting without it only shows a toast, which is easy to miss."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [
+    "None blocking. Login is fixed by the REACT_APP_API_BASE change.",
+    "Optional: inform the user that logins (at least from a new device/session) need an email OTP (2FA) after the password step"
+  ],
+  "critical_code_review_comments": [
+    "apiBase.js uses REACT_APP_API_BASE || REACT_APP_BACKEND_URL, which is correct and fixes the issue without code changes"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (external)", "frontend": "100%"},
+  "test_credentials": "/app/memory/test_credentials.md missing. Created test user test_1794748587@example.com / TestPass#2026Ab on the PRODUCTION VPS API (an earlier attempt test_1794748554@example.com was never created). Login for this user needs an email OTP.",
+  "seed_data_creation": "One TEST user registered on the production backend: test_1794748587@example.com. Its demo account was created automatically. Not deleted (no delete API available to the tester).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Backend is external (https://api.binaryfundglobal.com); local backend intentionally stopped. Registration needs register-country-input + country-option-<slug> + register-terms-checkbox. Login triggers 2FA via /api/auth/2fa/verify."
+}

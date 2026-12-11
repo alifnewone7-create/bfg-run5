@@ -1,0 +1,29 @@
+{
+  "summary": "Retest of iteration_9 HIGH bug, frontend only, on /demo-trade, using fresh India TEST users. Desktop (1920px): 2 rounds of 6 synchronous .click() calls in one JS tick on the desktop Higher button. Each round created 6 unique optimistic ids (6/6 unique). After 3s there were 0 trade-badge-optimistic-* and 0 trade-entry-dot-optimistic-* elements left, and 12 real badges. After about 75s all trades settled: 0 badges, dots or lines remained, and no ghosts. Console showed 0 React duplicate-key warnings and 0 errors. Regression: for all 12 dots, the dot centre y equals the entry line y (dy=0.0) at rest, after wheel zoom-in and after drag-pan. Dots sharing the same entry price and time overlap exactly at the same pixel, with no fan or stacking offset. A second batch at a new price sat at its own y. Mobile (390px): mobile-market-button shows 'EUR/USD (OTC)', with '(OTC)' exactly once. '(OTC) (OTC)' does not appear anywhere on the page. 6 simultaneous mobile clicks gave 6 real badges, 0 optimistic ghosts and no duplicate-key warnings. FIXED and passing.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "VPS trade/place balance (external, not deployed)", "issue": "Balance race still reproduces on the VPS, as expected since the fix is not deployed. Desktop: 12 x $1 trades showed $498.00 instead of $488.00, and after 12 wins (+$1.90 each) it showed $520.80 instead of $510.80. Mobile: 6 x $1 trades showed $499.00 instead of $494.00. Not counted as a frontend failure."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Deploy the row-lock balance fix to the VPS backend (balance race still reproduces there)"
+  ],
+  "critical_code_review_comments": [
+    "DemoTrade.jsx: the client still calls setBalance(data.balance) from every ack and every s_orders/open echo. Even with an atomic server, out-of-order echoes could briefly show an older balance. Consider ignoring balances from older events (for example, keep a monotonic server sequence number or timestamp).",
+    "DemoTrade.jsx is over 700 lines and TradeChart.jsx is about 1550 lines. Consider splitting them."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (not tested)", "frontend": "100%"},
+  "test_credentials": "Throwaway users test_ghost_<ts>@example.com and test_mob_<ts>@example.com / TestPass123! (no stored credentials needed)",
+  "seed_data_creation": "2 TEST demo users on the VPS: 12 + 6 demo trades of $1",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "To reproduce, run page.evaluate that calls .click() 6 times on [data-testid=trade-panel-desktop] [data-testid=trade-higher-button]. On mobile, use the visible trade-higher-button. Count [data-testid^=trade-badge-optimistic-] after 3s and after 75s. Both counts are now 0. Balance mismatches come from the VPS backend."
+}

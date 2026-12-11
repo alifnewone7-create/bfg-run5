@@ -1,0 +1,21 @@
+{
+  "summary": "Frontend-only test on http://localhost:3000/demo-trade with the production API mocked in the browser (REST page.route with CORS, engine.io v4 websocket stub for candles/get). Nothing was sent to api.binaryfundglobal.com. DESKTOP 1920x1080: drawings-panel-desktop bg rgb(5,15,10), opacity 1, no child with a background alpha below 1. Tool hover rgb(19,40,32) and active (draw-tool-trend_line) rgb(14,58,41) are both solid. indicators-panel-desktop bg rgb(5,15,10), no child with alpha below 1. Indicator hover rgb(19,40,32). The added Alligator row bg rgb(15,31,24) and its number inputs rgb(15,31,24) are solid. Color inputs are transparent, which is expected for native color swatches. A trend line drew with 2 clicks and the Alligator indicator was added and drawn on the chart. drawing-style-bar uses a gradient of only opaque rgb() stops. draw-line-pop and draw-color-pop also use opaque gradients. MOBILE 390x844: mobile-chart-tools -> rail-drawing opens drawings-panel-mobile, sheet bg rgb(5,15,10), opacity 1. drawings-toggle-all and drawings-clear-all are rgb(15,31,24). The only translucent child is the drag-handle pill (white/20), which is decorative. rail-indicators opens indicators-panel-mobile: sheet rgb(5,15,10), added Bollinger Bands row and inputs rgb(15,31,24), clear-all rgb(15,31,24). A trend line drew on mobile, the style bar appeared at the bottom with an opaque gradient, and the color popover was opaque. Bollinger Bands was added and rendered. All requested checks passed.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "DrawingStyleBar line popover", "issues": ["Cosmetic only: the active line-style row (draw-style-solid) and draw-width-inc use translucent gradients (rgba(20,184,119,0.35) to rgba(11,95,61,0.2)). They sit on an opaque popover, so they look solid. Use opaque hex colors if strict alpha=1 is wanted everywhere."]},
+      {"screen": "Desktop draw mode", "issues": ["The draw-mode hint pill ('Trend Line · 2 pts', top right of the chart) overlaps the top price-axis label 1.10050."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": ["Optional: make the draw-style-* active and draw-width-inc backgrounds opaque", "Optional: move the draw-mode hint pill left so it does not overlap the price axis"],
+  "critical_code_review_comments": ["DrawingPanel, IndicatorPanel and SwipeSheet now use opaque hex backgrounds (#050f0a, #0f1f18, #132820, #173026, #0e3a29). This works as requested.", "The DrawingStyleBar and popover backgrounds are inline rgb() gradients with no alpha. This works as requested."],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A", "frontend": "100%"},
+  "seed_data_creation": "None. Only mocked in-browser data was used.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Same mocks as iteration_18/19/20. Instruments use category 'currencies'. Desktop tool ids are draw-tool-<id> (trend_line, horizontal_line...). Indicator buttons are ind-add-<id> (alligator, bollinger, parabolic_sar...). A trend line draws with 2 clicks inside the chart area (for example (700,400) then (1000,600) on desktop, or (120,300) then (260,480) on mobile), and the style bar then opens on its own. On mobile, picking a tool closes the sheet but the rail stays open, so mobile-chart-tools is hidden and rail-indicators can be clicked directly. Mobile sheet panel = [data-testid=<id>] > div:nth-child(2)."
+}

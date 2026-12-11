@@ -1,0 +1,26 @@
+{
+  "summary": "Frontend-only test of outside-tap closing for the chart tool rail menus (TradeChart.jsx outside-pointerdown effect). Production API and websocket were mocked in the browser (page.route plus an engine.io v4 stub on route_web_socket). Desktop 1920x1080: all 4 panels (desk-tf-panel, desk-type-panel, drawings-panel-desktop, indicators-panel-desktop) close when you click the chart. Clicks inside the panels still work: picking a timeframe or chart type, adding Bollinger Bands, editing the period input, Done, and the eye toggle all keep the panel open. Picking trend_line closes the panel, 2 clicks create the drawing and the style bar opens, and chart pan works. Mobile 390x844: tapping the chart collapses the rail, and closes mobile-tf-panel and mobile-type-panel together with the rail. The indicator and drawing bottom sheets close via their backdrop, taps inside them work (add indicator, number input), and the rail stays open after a sheet closes. Drawing works with mouse clicks and with a real touch drag when the rail is closed, and mobile pan works. One bug found: the tool wrappers swallow clicks in their empty areas.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "TradeChart mobile tools wrapper (mobileToolsRef, line ~1881)", "issue": "Blank area on the chart that ignores taps. When the rail is open, the wrapper div (md:hidden absolute top-2 left-2 z-[45] flex) has a bounding box of about x 8-142, y 60-266 at 390px wide, because it is as tall as the rail and as wide as rail + clock. Empty space under the clock (for example (100,250)) belongs to the wrapper itself, so mobileToolsRef.contains(target) is true and the rail does NOT close. The wrapper also sits on top of the chart (z-45), so a tap or drag there does not reach the chart: a touch drag starting at (100,250) or (120,200) in trend-line mode creates no drawing (pointerdown lands on the DIV and is followed by pointercancel). Pan from that area is blocked too.", "selector": "div[class*='md:hidden'][class*='top-2'][class*='left-2']", "priority": "MEDIUM"},
+      {"component": "TradeChart desktop tools wrapper (deskToolsRef, line ~1845)", "issue": "Same problem on desktop. The wrapper is 'flex items-center', so when a tall panel is open (indicators panel, wrapper about 302x568) the space above and below the short rail, left of the panel, belongs to the wrapper. Clicking there (for example wrapper.x+20, wrapper.y+30) does not close the panel and does not reach the chart.", "selector": "div[class*='md:flex'][class*='left-2'][class*='-translate-y-1/2']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": ["/app/tests/outside_click_desktop.py"],
+  "action_items": [
+    "Add 'pointer-events-none' to both tool wrapper divs (deskToolsRef and mobileToolsRef) and 'pointer-events-auto' to their children (rail, panels, 3-dot button, clock). Clicks in the empty wrapper area would then reach the chart: it would close the menu and allow drawing and pan. Also, or instead, treat e.target === wrapperRef.current as an outside click in the onDown handler."
+  ],
+  "critical_code_review_comments": [
+    "Outside-click effect: contains() on the wrapper is too broad because the wrappers are larger than their visible children (see ui_bugs).",
+    "Mobile design note, not a bug: a touch TAP never places a 2-point drawing point (DrawingLayer onPointerUp drops a fresh 1-point draft when moved<=6 on touch). On touch you have to drag. Tests that 'tap twice' with page.touchscreen.tap will show 0 drawings. Mouse clicks or a CDP touch drag work."
+  ],
+  "updated_files": ["/app/tests/outside_click_desktop.py (new mock helper, test-only)"],
+  "success_rate": {"backend": "N/A", "frontend": "about 92% (all requested scenarios pass; 1 dead-zone bug in the wrappers)"},
+  "seed_data_creation": "None. Everything was mocked in the browser and production was never hit.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Mock helper: exec(open('/app/tests/outside_click_desktop.py').read(), globals()); await setup(page, w, h) mocks REST, the WS (candles/get plus a generic ack) and localStorage, then opens localhost:3000/demo-trade. The indicator add id is ind-add-bollinger_bands (catalog ids, groups trend/osc; trend is open by default). Count drawings with [data-testid=drawings-object-list] > div. Mobile touch drawing needs a drag: use a CDP Input.dispatchTouchEvent touchStart/touchMove/touchEnd. The axis is canvas, so check pan by comparing screenshots. To retest the bug, open the rail on mobile and tap (100,250): the rail should close and a drag from there should draw."
+}
